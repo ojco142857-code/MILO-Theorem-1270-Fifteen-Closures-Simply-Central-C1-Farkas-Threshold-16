@@ -1,0 +1,21 @@
+LEAN_ACTIVOS: 0
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== COMPILANDO Teorema1270Cierres15SC.lean ===
+'CuadradosMagicos3x3.Nivel3.Seccion8_90.cierres_15_simplemente_central_c1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_1: 0
+=== COMPILANDO Teorema1270Cierres15SCVerificado.lean ===
+'CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.motor_1_fortalecimiento_umbral_16' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.motor_2_optimalidad_exacta_umbral_15' depends on axioms: [propext,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.motor_3_inventario_y_balance_sc_c1' does not depend on any axioms
+'CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.motor_4_monotonia_todo_umbral_ge_16' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.teorema_maestro_1270' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_2: 0

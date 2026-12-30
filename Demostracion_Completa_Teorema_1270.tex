@@ -1,0 +1,252 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\medskip\noindent\textbf{Tabla~\thetablacnt:} #1\par\smallskip
+}
+
+\title{\textbf{Demostraci\'on completa del Teorema \#1270 de MILO:\\
+Quince nuevos cierres incondicionales en $c = 1$ simplemente central\\
+(\texttt{cierres\_15\_simplemente\_central\_c1})}}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{29 de diciembre de 2026 (Honda, Tolima, UTC$-5$)}
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento presenta la demostraci\'on completa, autocontenida y paso a paso del \textbf{Teorema~\#1270} del \'Indice Maestro del proyecto MILO (\path{cierres_15_simplemente_central_c1}), originado en la Secci\'on~8.90 (\path{FORMAL_N3/CotaCuarticaC1_CierreTotalDC_46Cierres_8_90.lean}, l\'ineas 417--738 y 808--824). El teorema se enmarca en la investigaci\'on sobre cuadrados m\'agicos $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales a $3 E$, dentro del Nivel~3 ($N_3$, $\omega(E) = 3$), donde el centro es $E = L^2 = (p^a q^b r^c)^2 = P Q W$ con $p, q, r \equiv 1 \pmod 4$ primos impares distintos y $a, b, c \ge 1$.
+
+En la rama $c = 1$ de $N_3$, la subfamilia \emph{simplemente central} comprende $64$ configuraciones de signos. Tras los $34$ cierres acumulados en las secciones previas (Secciones~8.8--8.20 y 8.89), el Teorema~\#1270 cierra incondicionalmente quince nuevas configuraciones sin solapamiento (siete en Posici\'on~I y ocho en Posici\'on~II), llevando el balance a $49/64$ cerradas y dejando $15/64$ abiertas.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#1270.}
+Sea \path{certs_SC_15} la lista de quince certificados monomiales de Farkas dada en el Paso~3. Entonces:
+\begin{enumerate}
+  \item $\mathrm{length}(\mathrm{certs\_SC\_15}) = 15$;
+  \item para todo certificado $\mathrm{cert} \in \mathrm{certs\_SC\_15}$ y cualesquiera enteros $F, P_1, G, Q_1, W \in \mathbb{Z}$ tales que $F \ge 25$, $P_1 \ge 25$, $G \ge 25$, $Q_1 \ge 25$ y $W \ge 25$, no puede cumplirse $\mathrm{holdsTerm}(F, P_1, G, Q_1, W, 1, t)$ simult\'aneamente para todos los t\'erminos $t \in \mathrm{cert}$.
+\end{enumerate}
+
+Junto con el Teorema~\#1270 demostramos cuatro motores estructurales adicionales:
+\begin{itemize}
+  \item \textbf{Motor 1 (\path{motor_1_fortalecimiento_umbral_16}):} generalizaci\'on del motor de Farkas a un umbral entero arbitrario $B \in \mathbb{N}$ y fortalecimiento de los quince certificados desde $B = 25$ hasta el umbral \'optimo $B = 16$.
+  \item \textbf{Motor 2 (\path{motor_2_optimalidad_exacta_umbral_15}):} demostraci\'on constructiva de que $B = 16$ es el menor umbral entero posible, exhibiendo el testigo $(F, P_1, G, Q_1, W) = (15, 15, 113, 15, 113)$ que satisface estrictamente las cuatro desigualdades del octavo certificado (\path{certSC8}).
+  \item \textbf{Motor 3 (\path{motor_3_inventario_y_balance_sc_c1}):} auditor\'ia exacta de inventario ($15$ certificados, $52$ desigualdades, $S_5^+ = S_5^- = 0$) y balance ($34 + 15 = 49$, $64 - 49 = 15$).
+  \item \textbf{Motor 4 (\path{motor_4_monotonia_todo_umbral_ge_16}):} extensi\'on mon\'otona a todo umbral uniforme $B \ge 16$ (recuperando $B = 25 = 5^2$ y todo $p^2$ con $p \ge 5$).
+\end{itemize}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\#1270 cierra de forma definitiva quince configuraciones de signos de la familia simplemente central en $c = 1$ para todos los primos $p, q, r \equiv 1 \pmod 4$ y todos los exponentes $a, b, c \ge 1$. No cierra por s\'i solo las $15/64$ configuraciones simplemente centrales restantes, ni las $64/128$ triplemente no centrales abiertas en $c = 1$, ni el Nivel~3 global ($N_3$), ni el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\section{Paso 1: Formalismo monomial y propiedades b\'asicas de \texttt{monProd}}
+
+Para seis enteros $x_0, x_1, x_2, x_3, x_4, x_5 \in \mathbb{Z}$ y seis exponentes naturales $a_0, \dots, a_5 \in \mathbb{N}$, definimos el monomio
+\[
+  \mathrm{monProd}(x_0, \dots, x_5; a_0, \dots, a_5) = x_0^{a_0} x_1^{a_1} x_2^{a_2} x_3^{a_3} x_4^{a_4} x_5^{a_5}.
+\]
+Un t\'ermino de Farkas $t = \langle w, p_0, \dots, p_5, n_0, \dots, n_5, C \rangle$ (\path{MonTerm}) consiste en un peso $w \in \mathbb{N}$, seis exponentes izquierdos $p_j \in \mathbb{N}$, seis exponentes derechos $n_j \in \mathbb{N}$ y una constante $C \in \mathbb{N}$. Decimos que $\mathrm{holdsTerm}(x_0, \dots, x_5; t)$ se cumple si
+\[
+  \mathrm{monProd}(x_0, \dots, x_5; p_0, \dots, p_5) < C \cdot \mathrm{monProd}(x_0, \dots, x_5; n_0, \dots, n_5).
+\]
+
+Establecemos tres identidades elementales inmediatas sobre $\mathbb{Z}$:
+\begin{enumerate}
+  \item \textbf{Positividad (\path{monProd_pos}):} si $x_0, \dots, x_5 > 0$, entonces $x_j^{a_j} > 0$ para todo $j$, por lo que $\mathrm{monProd}(x_0, \dots, x_5; a_0, \dots, a_5) > 0$.
+  \item \textbf{Aditividad de exponentes (\path{monProd_add}):} por $x_j^{a_j + b_j} = x_j^{a_j} x_j^{b_j}$ y conmutatividad de $\mathbb{Z}$,
+  \[
+    \mathrm{monProd}(x; a + b) = \mathrm{monProd}(x; a) \cdot \mathrm{monProd}(x; b).
+  \]
+  \item \textbf{Potenciaci\'on (\path{monProd_pow}):} por $(x_j^{a_j})^w = x_j^{w a_j}$,
+  \[
+    \bigl(\mathrm{monProd}(x; a)\bigr)^w = \mathrm{monProd}(x; w a).
+  \]
+\end{enumerate}
+
+Adem\'as, por inducci\'on sobre $w \ge 1$ se verifican dos lemas de monoton\'ia de potencias en $\mathbb{Z}$:
+\begin{itemize}
+  \item \textbf{Monoton\'ia estricta (\path{pow_lt_pow_of_pos}):} si $0 < a < b$ y $w \ge 1$, entonces $a^w < b^w$. El caso base $w = 1$ es la hip\'otesis; si $a^{m+1} < b^{m+1}$, multiplicar por $a < b$ preservando positividad da $a^{m+2} = a^{m+1} a < b^{m+1} b = b^{m+2}$.
+  \item \textbf{Monoton\'ia d\'ebil (\path{pow_le_pow_of_le}):} si $0 \le a \le b$ y $n \in \mathbb{N}$, entonces $a^n \le b^n$. El caso base $n = 0$ es $1 \le 1$, y el paso inductivo sigue de $a^k \le b^k$ y $0 \le a \le b$.
+\end{itemize}
+
+\section{Paso 2: Motor param\'etrico de contradicci\'on monomial de Farkas}
+
+Dada una lista de t\'erminos $\mathrm{ts} = [t_1, \dots, t_k]$, definimos recursivamente
+\[
+  \mathrm{sumP}_j(\mathrm{ts}) = \sum_{i=1}^{k} w_i p_{i,j}, \qquad
+  \mathrm{sumN}_j(\mathrm{ts}) = \sum_{i=1}^{k} w_i n_{i,j}, \qquad
+  \mathrm{prodC}(\mathrm{ts}) = \prod_{i=1}^{k} C_i^{w_i}.
+\]
+El predicado booleano $\mathrm{termsValid}(\mathrm{ts})$ comprueba $w_i \ge 1$ y $C_i \ge 1$ para todo $i$.
+
+\medskip
+\noindent\textbf{Lema 2.1 (\path{prod_le_of_holds} y \path{prod_lt_of_holds_nonempty}).}
+Si $x_0, \dots, x_5 > 0$, $\mathrm{termsValid}(\mathrm{ts}) = \mathrm{true}$ y $\mathrm{holdsTerm}(x; u)$ vale para todo $u \in \mathrm{ts}$, entonces:
+\[
+  \mathrm{monProd}(x; \mathrm{sumP}(\mathrm{ts})) \le \mathrm{prodC}(\mathrm{ts}) \cdot \mathrm{monProd}(x; \mathrm{sumN}(\mathrm{ts})),
+\]
+y si $\mathrm{ts} = t :: \mathrm{ts}'$ es no vac\'ia, la desigualdad es \emph{estricta}:
+\[
+  \mathrm{monProd}(x; \mathrm{sumP}(t :: \mathrm{ts}')) < \mathrm{prodC}(t :: \mathrm{ts}') \cdot \mathrm{monProd}(x; \mathrm{sumN}(t :: \mathrm{ts}')).
+\]
+\emph{Demostraci\'on.}
+Para la primera parte procedemos por inducci\'on sobre $\mathrm{ts}$. Si $\mathrm{ts} = []$, ambos lados valen $1$. Si $\mathrm{ts} = t :: \mathrm{ts}'$, por \path{monProd_pos} el lado izquierdo $L_t$ de $t$ es positivo y $L_t < C_t R_t$. Como $w_t \ge 1$, \path{pow_lt_pow_of_pos} da $L_t^{w_t} < C_t^{w_t} R_t^{w_t}$. Usando \path{monProd_pow}, la hip\'otesis inductiva $L_{\mathrm{ts}'} \le \mathrm{prodC}(\mathrm{ts}') R_{\mathrm{ts}'}$, la positividad $L_{\mathrm{ts}'} > 0$ y la aditividad \path{monProd_add}, al multiplicar ambas desigualdades resulta
+\[
+  L_t^{w_t} L_{\mathrm{ts}'} \le C_t^{w_t} R_t^{w_t} \cdot \mathrm{prodC}(\mathrm{ts}') R_{\mathrm{ts}'}.
+\]
+Para la segunda parte (lista no vac\'ia $t :: \mathrm{ts}'$), basta observar que en el primer paso $L_t^{w_t} < C_t^{w_t} R_t^{w_t}$ es estricta y $L_{\mathrm{ts}'} > 0$, luego $L_t^{w_t} L_{\mathrm{ts}'} < C_t^{w_t} R_t^{w_t} L_{\mathrm{ts}'} \le C_t^{w_t} \mathrm{prodC}(\mathrm{ts}') R_t^{w_t} R_{\mathrm{ts}'}$. \hfill $\square$
+
+\medskip
+\noindent\textbf{Teorema 2.2 (Motor param\'etrico \path{contradiccion_farkas_monomial_umbral}).}
+Sea $B \in \mathbb{N}$ un umbral entero, sea $\mathrm{cert}$ una lista de \path{MonTerm} y sea $(m_0, \dots, m_5) \in \mathrm{Bool}^6$. Supongamos que $\mathrm{certValidB}(B, \mathrm{cert}, m_0, \dots, m_5) = \mathrm{true}$, es decir:
+\begin{enumerate}
+  \item $\mathrm{cert}$ es no vac\'ia y $\mathrm{termsValid}(\mathrm{cert}) = \mathrm{true}$;
+  \item para cada $j \in \{0, \dots, 5\}$, $\mathrm{sumN}_j(\mathrm{cert}) \le \mathrm{sumP}_j(\mathrm{cert})$;
+  \item para cada $j$ con $m_j = \mathrm{false}$, se cumple $\mathrm{sumP}_j(\mathrm{cert}) = \mathrm{sumN}_j(\mathrm{cert})$ (exponente neto $r_j = 0$);
+  \item con $r_j = \mathrm{sumP}_j(\mathrm{cert}) - \mathrm{sumN}_j(\mathrm{cert})$, se verifica $\mathrm{prodC}(\mathrm{cert}) \le B^{r_0 + r_1 + r_2 + r_3 + r_4 + r_5}$.
+\end{enumerate}
+Si $x_0, \dots, x_5 > 0$, si $m_j = \mathrm{true} \implies B \le x_j$ para cada $j$, y si $\mathrm{holdsTerm}(x; t)$ se cumple para todo $t \in \mathrm{cert}$, entonces se obtiene una contradicci\'on (\path{False}).
+
+\emph{Demostraci\'on.}
+Como $\mathrm{cert} = t :: \mathrm{ts}$ es no vac\'ia, el Lema~2.1 proporciona
+\[
+  \mathrm{monProd}(x; \mathrm{sumP}(\mathrm{cert})) < \mathrm{prodC}(\mathrm{cert}) \cdot \mathrm{monProd}(x; \mathrm{sumN}(\mathrm{cert})).
+\]
+Por la condici\'on~(2), $r_j + \mathrm{sumN}_j(\mathrm{cert}) = \mathrm{sumP}_j(\mathrm{cert})$, y por \path{monProd_add} factorizamos el lado izquierdo como $\mathrm{monProd}(x; r) \cdot \mathrm{monProd}(x; \mathrm{sumN}(\mathrm{cert}))$. Cancelando el factor estrictamente positivo $\mathrm{monProd}(x; \mathrm{sumN}(\mathrm{cert})) > 0$ queda
+\[
+  \mathrm{monProd}(x; r_0, \dots, r_5) < \mathrm{prodC}(\mathrm{cert}).
+\]
+Ahora, para cada $j \in \{0, \dots, 5\}$, si $m_j = \mathrm{false}$ la condici\'on~(3) implica $r_j = 0$ y por tanto $B^{r_j} = 1 = x_j^{r_j}$; si $m_j = \mathrm{true}$, tenemos $0 \le B \le x_j$ y \path{pow_le_pow_of_le} da $B^{r_j} \le x_j^{r_j}$. Multiplicando las seis desigualdades no negativas resulta
+\[
+  B^{r_0 + r_1 + r_2 + r_3 + r_4 + r_5} = \prod_{j=0}^{5} B^{r_j} \le \prod_{j=0}^{5} x_j^{r_j} = \mathrm{monProd}(x; r_0, \dots, r_5).
+\]
+Combinando con la condici\'on~(4) en $\mathbb{Z}$, $\mathrm{prodC}(\mathrm{cert}) \le B^{\sum r_j} \le \mathrm{monProd}(x; r) < \mathrm{prodC}(\mathrm{cert})$, contradicci\'on. \hfill $\square$
+
+El caso particular $B = 25$ de este teorema coincide exactamente con \path{contradiccion_farkas_monomial} en \path{Teorema1270Cierres15SC.lean}.
+
+\section{Paso 3: Los quince certificados exactos de \texttt{certs\_SC\_15} y sus $52$ desigualdades}
+
+En la rama simplemente central de $c = 1$, las cinco variables activas son $(x_0, x_1, x_2, x_3, x_4) = (F, P_1, G, Q_1, W)$ y la sexta coordenada es $x_5 = 1$, con m\'ascara $(\mathrm{true}, \mathrm{true}, \mathrm{true}, \mathrm{true}, \mathrm{true}, \mathrm{false})$. A continuaci\'on detallamos los quince certificados exactos de \path{certs_SC_15} (siete en Posici\'on~I y ocho en Posici\'on~II), indicando sus pesos $w_i$, las desigualdades monomiales asociadas, los exponentes netos $r = (r_0, r_1, r_2, r_3, r_4)$, la suma $\mathrm{tot\_e}$ y el producto de constantes $\mathrm{prodC}$.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{r l p{7.1cm} r r}
+\hline
+\# & Configuraci\'on & Desigualdades $(w_i : \text{izq.} < C_i \cdot \text{der.})$ & $\mathrm{tot\_e}$ & $\mathrm{prodC}$ \\
+\hline
+1 & $[1,-1,-1,-1,-1,-1]$ & $(2: P_1 Q_1 < 3 W),\; (1: F^4 < 4 G W),\; (1: G^4 < 4 F W),\; (1: W^4 < 4 F P_1^2 G Q_1^2)$ & 4 & $576$ \\
+2 & $[1,-1,-1,1,-1,1]$ & $(2: F P_1 Q_1 < 2 W),\; (2: G^4 < 4 W),\; (1: W^4 < 4 F P_1^2 G)$ & 10 & $256$ \\
+3 & $[1,-1,1,-1,1,-1]$ & $(2: P_1 Q_1 < 3 W),\; (1: F^4 < 4 G W),\; (1: G^4 < 4 F W),\; (1: W^4 < 4 F P_1^2 G Q_1^2)$ & 4 & $576$ \\
+4 & $[1,1,-1,-1,-1,1]$ & $(6: P_1 G Q_1 < 2 W),\; (5: G^4 < 4 W),\; (1: F^4 < 4 W),\; (3: W^4 < 4 F G Q_1^2)$ & 30 & $16\,777\,216$ \\
+5 & $[1,1,-1,1,-1,-1]$ & $(1: F^4 < 4 G W^2),\; (1: G^4 < 4 F W^2),\; (2: W^4 < 4 F G)$ & 6 & $256$ \\
+6 & $[1,1,-1,1,1,-1]$ & $(2: P_1 Q_1 < 3 W),\; (3: F^4 < 4 G),\; (1: G^4 < 4 F W^2),\; (1: W^4 < 4 F P_1^2 G Q_1^2)$ & 10 & $9\,216$ \\
+7 & $[1,1,1,1,-1,-1]$ & $(2: P_1 Q_1 < 3 W),\; (1: F^4 < 4 G W^2),\; (3: G^4 < 4 F),\; (1: W^4 < 4 F P_1^2 G Q_1^2)$ & 10 & $9\,216$ \\
+8 & $[2,-1,-1,-1,-1,-1]$ & $(6: P_1 Q_1 < 2 W),\; (2: F^4 < 4 G W),\; (2: G^4 < 4 F P_1^2 W^2),\; (3: W^4 < 4 F G^2 Q_1^2)$ & 5 & $1\,048\,576$ \\
+9 & $[2,-1,-1,1,-1,1]$ & $(4: F P_1 Q_1 < 2 W),\; (1: G^4 < 4 F P_1^2 W^2),\; (2: F^4 < 4 W),\; (2: W^4 < 4 F G^2 Q_1^2)$ & 11 & $16\,384$ \\
+10 & $[2,-1,1,-1,1,-1]$ & $(8: P_1 Q_1 < 2 W),\; (4: F^4 < 4 G W),\; (1: G^4 < 4 F P_1^2),\; (3: W^4 < 4 F P_1^2)$ & 20 & $16\,777\,216$ \\
+11 & $[2,-1,1,-1,1,1]$ & $(1: F P_1 < 2 Q_1),\; (1: G Q_1 < 3 P_1)$ & 2 & $6$ \\
+12 & $[2,1,-1,-1,-1,1]$ & $(2: P_1 G Q_1 < 3 W),\; (2: F^4 < 4 W),\; (1: W^4 < 4 F P_1^2 G^2 Q_1^2)$ & 7 & $576$ \\
+13 & $[2,1,-1,-1,1,1]$ & $(2: P_1 G Q_1 < 3 W),\; (2: F^4 < 4 W),\; (1: W^4 < 4 F P_1^2 G^2 Q_1^2)$ & 7 & $576$ \\
+14 & $[2,1,-1,1,1,-1]$ & $(2: W < 9 G),\; (2: F^4 < 4 G),\; (1: G^4 < 4 F W^2)$ & 7 & $5\,184$ \\
+15 & $[2,1,1,1,-1,-1]$ & $(2: F^4 < 4 G W^2),\; (6: G^4 < 4 F),\; (1: W^4 < 4 F)$ & 23 & $262\,144$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Listado completo de los quince certificados de \path{certs_SC_15} ($52$ desigualdades monomiales exactas). En todos ellos los exponentes de la sexta coordenada $x_5 = 1$ son id\'enticamente nulos.}
+\end{center}
+
+\section{Paso 4: Verificaci\'on del Teorema \#1270 y fortalecimiento al umbral $B = 16$}
+
+Comprobamos directamente en cada uno de los quince certificados que $r_j \ge 0$ para $j \in \{0, 1, 2, 3, 4\}$, $r_5 = 0$, y que $\mathrm{prodC}(\mathrm{cert}) \le 16^{\mathrm{tot\_e}} \le 25^{\mathrm{tot\_e}}$. Mostramos expl\'icitamente el c\'alculo para los casos m\'as representativos (los quince se certifican simult\'aneamente por evaluaci\'on exacta en el n\'ucleo de Lean~4 mediante \path{decide} y en SymPy):
+
+\begin{itemize}
+  \item \textbf{Certificado \#8 ($[2,-1,-1,-1,-1,-1]$, caso cr\'itico):}
+  Los cuatro t\'erminos con pesos $(6, 2, 2, 3)$ aportan:
+  \begin{align*}
+    S^+ &= (8, 6, 8, 6, 12, 0), \qquad S^- = (5, 4, 8, 6, 12, 0), \\
+    r &= S^+ - S^- = (3, 2, 0, 0, 0, 0), \qquad \mathrm{tot\_e} = 5.
+  \end{align*}
+  El producto de constantes es $\mathrm{prodC} = 2^6 \cdot 4^2 \cdot 4^2 \cdot 4^3 = 2^{6+4+4+6} = 2^{20} = 1\,048\,576$. Como $16^5 = (2^4)^5 = 2^{20} = 1\,048\,576$, se cumple la igualdad exacta $\mathrm{prodC} = 16^5$, y con gran holgura $\mathrm{prodC} < 25^5 = 9\,765\,625$.
+  \item \textbf{Certificado \#11 ($[2,-1,1,-1,1,1]$, m\'inimo n\'umero de t\'erminos):}
+  Multiplicando $F P_1 < 2 Q_1$ y $G Q_1 < 3 P_1$ con pesos $(1, 1)$ resulta $F G P_1 Q_1 < 6 P_1 Q_1$, es decir $F G < 6$ ($r = (1, 0, 1, 0, 0, 0)$, $\mathrm{tot\_e} = 2$, $\mathrm{prodC} = 6 \le 3^2 < 16^2 = 256 < 25^2 = 625$).
+  \item \textbf{Certificado \#14 ($[2,1,-1,1,1,-1]$, \'unico uso en SC de la cota \path{mod1} con $C = 9$):}
+  Los pesos $(2, 2, 1)$ dan $S^+ = (8, 0, 4, 0, 2, 0)$ y $S^- = (1, 0, 4, 0, 2, 0)$, luego $r = (7, 0, 0, 0, 0, 0)$, $\mathrm{tot\_e} = 7$, y $\mathrm{prodC} = 9^2 \cdot 4^2 \cdot 4^1 = 81 \cdot 64 = 5\,184 \le 4^7 = 16\,384 \ll 16^7 < 25^7$.
+  \item \textbf{Certificado \#4 ($[1,1,-1,-1,-1,1]$, mayor exponente neto):}
+  Los pesos $(6, 5, 1, 3)$ dan $r = (1, 6, 23, 0, 0, 0)$, $\mathrm{tot\_e} = 30$, $\mathrm{prodC} = 2^6 \cdot 4^5 \cdot 4^1 \cdot 4^3 = 2^{24} = 16\,777\,216 \le 2^{30} \ll 16^{30} < 25^{30}$.
+\end{itemize}
+
+Aplicando el Teorema~2.2 con $B = 25$ se demuestra inmediatamente el \textbf{Teorema~\#1270} (\path{cierres_15_simplemente_central_c1}), y aplic\'andolo con $B = 16$ se demuestra el \textbf{Motor~1} (\path{motor_1_fortalecimiento_umbral_16}). Adem\'as, si $B \ge 16$ y $F, P_1, G, Q_1, W \ge B$, por transitividad $F, P_1, G, Q_1, W \ge 16$, lo cual demuestra el \textbf{Motor~4} (\path{motor_4_monotonia_todo_umbral_ge_16}).
+
+\section{Paso 5: Optimalidad exacta del umbral $B = 16$ y balance de $c = 1$}
+
+Para demostrar que el umbral $B = 16$ del Motor~1 es inmejorable en $\mathbb{Z}$, analizamos el octavo certificado \path{certSC8} ($[2,-1,-1,-1,-1,-1]$), donde la desigualdad de Farkas $F^3 P_1^2 < 16^5$ permite soluciones con $F = P_1 = 15$ puesto que $15^5 = 759\,375 < 1\,048\,576 = 16^5$.
+
+Tomemos $(F, P_1, G, Q_1, W) = (15, 15, 113, 15, 113)$. Todas las componentes son enteras y satisfacen $F, P_1, G, Q_1, W \ge 15$. Verificamos en aritm\'etica exacta cada una de las cuatro desigualdades de \path{certSC8}:
+\begin{align*}
+  t_1:\quad & P_1 Q_1 = 15 \cdot 15 = 225 < 226 = 2 \cdot 113 = 2 W, \\
+  t_2:\quad & F^4 = 15^4 = 50\,625 < 51\,076 = 4 \cdot 113 \cdot 113 = 4 G W, \\
+  t_3:\quad & G^4 = 113^4 = 163\,047\,361 < 172\,381\,500 = 4 \cdot 15 \cdot 15^2 \cdot 113^2 = 4 F P_1^2 W^2, \\
+  t_4:\quad & W^4 = 113^4 = 163\,047\,361 < 172\,381\,500 = 4 \cdot 15 \cdot 113^2 \cdot 15^2 = 4 F G^2 Q_1^2.
+\end{align*}
+Por tanto, \path{certSC8} es satisfactible en enteros $\ge 15$, demostrando el \textbf{Motor~2} (\path{motor_2_optimalidad_exacta_umbral_15}): ning\'un teorema universal de exclusi\'on sobre \path{certs_SC_15} puede reducir el umbral entero uniforme por debajo de $16$.
+
+Por \'ultimo, el \textbf{Motor~3} (\path{motor_3_inventario_y_balance_sc_c1}) verifica directamente por computaci\'on pura en el n\'ucleo de Lean~4 (con $0$ axiomas) que:
+\begin{enumerate}
+  \item $\mathrm{length}(\mathrm{certs\_SC\_15}) = 15$;
+  \item la suma de longitudes de los quince certificados es $4+3+4+4+3+4+4+4+4+4+2+3+3+3+3 = 52$;
+  \item para todo $\mathrm{cert} \in \mathrm{certs\_SC\_15}$ se cumple $\mathrm{sumP}_5(\mathrm{cert}) = 0$ y $\mathrm{sumN}_5(\mathrm{cert}) = 0$;
+  \item $34 + 15 = 49$ y $64 - 49 = 15$, actualizando el balance de la familia simplemente central en $c = 1$ de $34/64$ a $49/64$ cerradas ($15/64$ abiertas).
+\end{enumerate}
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete consta de dos archivos Lean~4.36.0 + Mathlib compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item \path{Teorema1270Cierres15SC.lean} (\path{EXIT_CODE_1 = 0}): extracto puro autocontenido con \path{MonTerm}, \path{monProd}, \path{holdsTerm}, \path{certValid}, \path{contradiccion_farkas_monomial}, \path{certs_SC_15} y \path{cierres_15_simplemente_central_c1}.
+  \item \path{Teorema1270Cierres15SCVerificado.lean} (\path{EXIT_CODE_2 = 0}): define \path{certValidB}, \path{contradiccion_farkas_monomial_umbral}, \path{certSC8}, los cuatro motores estructurales y el ensamblaje \path{teorema_maestro_1270}.
+\end{itemize}
+
+Todas las pruebas contienen cero \path{sorry}, cero \path{sorryAx} y no emplean \path{native_decide}. El comando \path{#print axioms} certifica exactamente:
+\begin{center}
+{\footnotesize
+\begin{tabular}{p{6.6cm} p{6.8cm}}
+\hline
+\textbf{Declaraci\'on certificada} & \textbf{Axiomas reportados por Lean 4.36.0} \\
+\hline
+\path{cierres_15_simplemente_central_c1} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_1_fortalecimiento_umbral_16} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{motor_2_optimalidad_exacta_umbral_15} & \path{[propext, Quot.sound]} \\
+\path{motor_3_inventario_y_balance_sc_c1} & $0$ axiomas (\path{does not depend on any axioms}) \\
+\path{motor_4_monotonia_todo_umbral_ge_16} & \path{[propext, Classical.choice, Quot.sound]} \\
+\path{teorema_maestro_1270} & \path{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen de axiomas certificados en \path{verificacion_lean_registro.txt} (\path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, $0$ \path{sorry}, $0$ \path{sorryAx}).}
+\end{center}
+
+\noindent\textbf{Cierre expl\'icito de alcance.}
+El Teorema~\#1270 y su extensi\'on en \path{teorema_maestro_1270} cierran incondicionalmente quince configuraciones de signos de la subfamilia simplemente central en $c = 1$ (elevando el cierre de $34/64$ a $49/64$ para todos los primos $p, q, r \equiv 1 \pmod 4$ y $a, b, c \ge 1$), y fijan el umbral entero \'optimo exacto en $B = 16$. Siguen abiertos fuera de este teorema las $15/64$ configuraciones simplemente centrales restantes, las $64/128$ triplemente no centrales abiertas en $c = 1$, el cierre global del Nivel~3 ($N_3$) y el problema general $9/9$ para $\omega(E) \ge 4$.
+
+\end{document}

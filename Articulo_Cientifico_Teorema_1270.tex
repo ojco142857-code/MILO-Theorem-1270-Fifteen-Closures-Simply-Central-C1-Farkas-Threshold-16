@@ -1,0 +1,192 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\medskip\noindent\textbf{Tabla~\thetablacnt:} #1\par\smallskip
+}
+
+\title{\textbf{Teorema \#1270 de MILO: Quince nuevos cierres incondicionales\\
+en la familia simplemente central de $c = 1$ mediante certificados\\
+exactos de Farkas monomial y umbral \'optimo $B = 16$}}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{29 de diciembre de 2026 (Honda, Tolima, UTC$-5$)}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Subt\'itulo:} Teorema \#1270 del \'Indice Maestro de MILO (\path{cierres_15_simplemente_central_c1}), Secci\'on~8.90.
+
+\begin{abstract}
+En el marco del proyecto MILO sobre cuadrados m\'agicos $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales, estudiamos la rama simplemente central con par\'ametro $c = 1$ dentro del Nivel~3 ($\omega(E) = 3$, $E = L^2 = (p^a q^b r^c)^2 = P Q W$, donde $p, q, r \equiv 1 \pmod 4$ son primos impares distintos). Presentamos y certificamos formalmente el Teorema~\#1270 (\path{cierres_15_simplemente_central_c1}), que cierra de forma incondicional quince nuevas configuraciones de signos (siete en Posici\'on~I y ocho en Posici\'on~II) mediante certificados enteros exactos de Farkas monomial sobre las cinco variables activas $F, P_1, G, Q_1, W \ge 25$ y sexta coordenada fija $x_5 = 1$. El resultado eleva el cierre de la familia simplemente central en $c = 1$ de $34/64$ a $49/64$ (dejando $15/64$ configuraciones abiertas). Adem\'as, demostramos mediante cuatro motores estructurales en Lean~4.36.0 + Mathlib que el umbral uniforme $B = 25 = 5^2$ se fortalece hasta el umbral entero \'optimo $B = 16$, y probamos su optimalidad exacta exhibiendo el testigo $(F, P_1, G, Q_1, W) = (15, 15, 113, 15, 113)$ que satisface estrictamente las cuatro desigualdades del octavo certificado. Toda la demostraci\'on se verifica con cero \path{sorry}, cero \path{sorryAx}, sin \path{native_decide} y con comprobaci\'on independiente en SymPy.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados $3 \times 3$, Nivel~3 ($N_3$), rama $c = 1$ simplemente central, certificados monomiales de Farkas, cota cu\'artica de pareja conjugada, umbral \'optimo $B = 16$, Lean~4.36.0, Mathlib.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema abierto del cuadrado m\'agico $3 \times 3$ de nueve cuadrados perfectos distintos y estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, primitivos y con las ocho sumas m\'agicas iguales a $3 E$) ocupa un lugar cl\'asico en la teor\'ia diof\'antica moderna \cite{Bremner1999,Cain2019,RomeYamagishi2023,AuelSinger2024}. En el sistema de investigaci\'on MILO, el centro $E = L^2$ se clasifica por el n\'umero $\omega(E)$ de divisores primos distintos congruentes con $1 \pmod 4$: los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) se encuentran cerrados incondicionalmente, mientras que el Nivel~3 ($N_3$, $\omega(E) = 3$) parametriza el centro como
+\[
+  E = L^2 = (p^a q^b r^c)^2 = P Q W, \qquad P = p^{2a},\quad Q = q^{2b},\quad W = r^{2c},
+\]
+con $p, q, r \equiv 1 \pmod 4$ primos impares distintos y $a, b, c \ge 1$. Dentro de la rama $c = 1$ de $N_3$, la clasificaci\'on combinatoria de las orientaciones y signos produce $240$ configuraciones repartidas en cuatro subfamilias: triplemente central ($16$), doblemente central ($32$), simplemente central ($64$) y triplemente no central ($128$).
+
+En la Secci\'on~8.90 de MILO \cite{Fuente890}, la combinaci\'on del Teorema Cu\'artico de Pareja Conjugada ($D^4 N_{xy} < 4 (P Q W)^2$), el Teorema Maestro de Factor Primitivo para \path{EqC}/\path{EqD} ($N_U < 3 P Q W$) y la cota lineal \path{mod1} ($D N_{xy} < 9 (P Q W)^2$) permiti\'o cerrar $46$ nuevas configuraciones sin solapamiento con los $115/240$ cierres previos, elevando el balance global de $c = 1$ a $161/240$ (con el cierre total $32/32$ de la subfamilia doblemente central). El bloque espec\'ifico de la subfamilia simplemente central ($64$ configuraciones) aporta $15$ de estos $46$ cierres, formalizados en el Teorema~\#1270 del \'Indice Maestro de MILO.
+
+\medskip
+\noindent\textbf{Enunciado formal del Teorema \#1270 (\path{cierres_15_simplemente_central_c1}).}
+Sea \path{certs_SC_15} la lista expl\'icita de quince certificados monomiales de Farkas (formados en conjunto por $52$ desigualdades estrictas de la forma \path{MonTerm}) definida en \path{Teorema1270Cierres15SC.lean}. Entonces:
+\begin{enumerate}
+  \item $\mathrm{length}(\mathrm{certs\_SC\_15}) = 15$;
+  \item para todo certificado $\mathrm{cert} \in \mathrm{certs\_SC\_15}$ y para cualesquiera enteros $F, P_1, G, Q_1, W \in \mathbb{Z}$ con $F \ge 25$, $P_1 \ge 25$, $G \ge 25$, $Q_1 \ge 25$ y $W \ge 25$, es imposible que se verifique $\mathrm{holdsTerm}(F, P_1, G, Q_1, W, 1, t)$ para todo $t \in \mathrm{cert}$.
+\end{enumerate}
+
+Adem\'as, extendemos el Teorema~\#1270 con cuatro motores estructurales certificados en \path{Teorema1270Cierres15SCVerificado.lean}: fortalecimiento param\'etrico al umbral \'optimo $B = 16$, demostraci\'on constructiva de optimalidad exacta mediante el testigo entero $(15, 15, 113, 15, 113)$ para $B = 15$, auditor\'ia exacta de inventario y balance ($52$ desigualdades, $34/64 \to 49/64$, $15/64$ abiertas) y monoton\'ia para todo umbral uniforme $B \ge 16$.
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\#1270 cierra de manera incondicional quince configuraciones de signos de la subfamilia simplemente central en la rama $c = 1$ de $N_3$ para todos los primos $p, q, r \equiv 1 \pmod 4$ y todos los exponentes $a, b, c \ge 1$, elevando su cobertura de $34/64$ a $49/64$. Este resultado \emph{no} cierra por s\'i solo las $15/64$ configuraciones simplemente centrales todav\'ia abiertas, ni las $64/128$ configuraciones triplemente no centrales abiertas en $c = 1$, ni el cierre global de $N_3$, ni el problema general $9/9$ para $\omega(E) \ge 4$.
+
+\section{Reducci\'on monomial y motor universal de Farkas}
+
+En la rama simplemente central de $c = 1$, una de las tres variables de factorizaci\'on prima queda fijada en la posici\'on central, por lo que las desigualdades diof\'anticas provenientes de normas gaussianas y congruencias binarias se expresan sobre cinco variables enteras positivas $x_0 = F$, $x_1 = P_1$, $x_2 = G$, $x_3 = Q_1$, $x_4 = W$ y una sexta coordenada fija $x_5 = 1$. Dado que cada variable activa es una potencia par de un primo impar $p \equiv 1 \pmod 4$ (cuyo m\'inimo es $p = 5$), todas satisfacen el piso natural
+\[
+  F \ge 25, \qquad P_1 \ge 25, \qquad G \ge 25, \qquad Q_1 \ge 25, \qquad W \ge 25.
+\]
+Cada desigualdad monomial $t = (w, p_0, \dots, p_5, n_0, \dots, n_5, C)$ codificada en la estructura \path{MonTerm} representa la desigualdad estricta
+\[
+  \prod_{j=0}^{5} x_j^{p_j} < C \cdot \prod_{j=0}^{5} x_j^{n_j},
+\]
+junto con un peso multiplicativo entero $w \ge 1$ y una constante $C \ge 1$ procedente de la cota cu\'artica ($C = 4$), de la cota lineal de factor primitivo ($C = 2$ o $C = 3$) o de la cota asim\'etrica \path{mod1} ($C = 9$).
+
+Dado un certificado no vac\'io $\mathrm{cert} = [t_1, \dots, t_k]$ con $w_i \ge 1$ y $C_i \ge 1$, definimos los exponentes acumulados y el producto ponderado de constantes:
+\[
+  S_j^+ = \sum_{i=1}^{k} w_i p_{i,j}, \qquad
+  S_j^- = \sum_{i=1}^{k} w_i n_{i,j}, \qquad
+  \mathrm{prodC}(\mathrm{cert}) = \prod_{i=1}^{k} C_i^{w_i}.
+\]
+Si se cumplen todas las desigualdades estrictas del certificado sobre variables positivas $x_0, \dots, x_5 > 0$, la elevaci\'on de cada t\'ermino a su peso $w_i \ge 1$ y la multiplicaci\'on ordenada producen la desigualdad estricta global
+\[
+  \prod_{j=0}^{5} x_j^{S_j^+} < \mathrm{prodC}(\mathrm{cert}) \cdot \prod_{j=0}^{5} x_j^{S_j^-}.
+\]
+Cuando el certificado satisface $S_j^- \le S_j^+$ para todo $j \in \{0, \dots, 5\}$, sea $r_j = S_j^+ - S_j^- \ge 0$ el exponente neto. Al cancelar el factor positivo $\prod_{j=0}^{5} x_j^{S_j^-}$ se obtiene
+\[
+  \prod_{j=0}^{5} x_j^{r_j} < \mathrm{prodC}(\mathrm{cert}).
+\]
+Finalmente, si la m\'ascara de variables activas es $(m_0, \dots, m_5) = (\mathrm{true}, \mathrm{true}, \mathrm{true}, \mathrm{true}, \mathrm{true}, \mathrm{false})$ —exigiendo $r_5 = 0$ en la coordenada fija $x_5 = 1$— y todas las variables activas cumplen $x_j \ge B$ para un umbral entero $B \ge 1$, resulta
+\[
+  B^{r_0 + r_1 + r_2 + r_3 + r_4} \le \prod_{j=0}^{4} x_j^{r_j} < \mathrm{prodC}(\mathrm{cert}).
+\]
+En consecuencia, cualquier certificado que verifique la condici\'on computacional exacta
+\[
+  \mathrm{prodC}(\mathrm{cert}) \le B^{\mathrm{tot\_e}}, \qquad \mathrm{tot\_e} = \sum_{j=0}^{4} r_j,
+\]
+fuerza una contradicci\'on inmediata. En el extracto puro (\path{Teorema1270Cierres15SC.lean}) esta condici\'on se valida para $B = 25$ mediante \path{certValid}; en el m\'odulo verificado (\path{Teorema1270Cierres15SCVerificado.lean}) se generaliza a un umbral param\'etrico $B \in \mathbb{N}$ mediante \path{certValidB} y \path{contradiccion_farkas_monomial_umbral}.
+
+\section{An\'alisis de los quince certificados y optimalidad del umbral $B = 16$}
+
+La verificaci\'on aritm\'etica exacta en SymPy y Lean~4 sobre los quince certificados de \path{certs_SC_15} revela una estructura notablemente fina. En total intervienen $52$ desigualdades monomiales ($2$ a $4$ t\'erminos por certificado), todas con $S_5^+ = S_5^- = 0$ ($r_5 = 0$). La Tabla~1 resume, para cada configuraci\'on cerrada, su vector de exponentes netos $(r_0, r_1, r_2, r_3, r_4)$, su suma $\mathrm{tot\_e}$, el producto de constantes $\mathrm{prodC}$ y el menor entero $B_{\min}$ tal que $\mathrm{prodC} \le B_{\min}^{\mathrm{tot\_e}}$.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{r l r l r r r}
+\hline
+\# & Configuraci\'on & T\'erm. & $(r_0, r_1, r_2, r_3, r_4)$ & $\mathrm{tot\_e}$ & $\mathrm{prodC}$ & $B_{\min}$ \\
+\hline
+1  & $[1,-1,-1,-1,-1,-1]$ & 4 & $(2,0,2,0,0)$   & 4  & $576$          & 5 \\
+2  & $[1,-1,-1,1,-1,1]$   & 3 & $(1,0,7,2,0)$   & 10 & $256$          & 2 \\
+3  & $[1,-1,1,-1,1,-1]$   & 4 & $(2,0,2,0,0)$   & 4  & $576$          & 5 \\
+4  & $[1,1,-1,-1,-1,1]$   & 4 & $(1,6,23,0,0)$  & 30 & $16\,777\,216$ & 2 \\
+5  & $[1,1,-1,1,-1,-1]$   & 3 & $(1,0,1,0,4)$   & 6  & $256$          & 3 \\
+6  & $[1,1,-1,1,1,-1]$    & 4 & $(10,0,0,0,0)$  & 10 & $9\,216$       & 3 \\
+7  & $[1,1,1,1,-1,-1]$    & 4 & $(0,0,10,0,0)$  & 10 & $9\,216$       & 3 \\
+8  & $[2,-1,-1,-1,-1,-1]$ & 4 & $(3,2,0,0,0)$   & 5  & $1\,048\,576$  & 16 \\
+9  & $[2,-1,-1,1,-1,1]$   & 4 & $(9,2,0,0,0)$   & 11 & $16\,384$      & 3 \\
+10 & $[2,-1,1,-1,1,-1]$   & 4 & $(12,0,0,8,0)$  & 20 & $16\,777\,216$ & 3 \\
+11 & $[2,-1,1,-1,1,1]$    & 2 & $(1,0,1,0,0)$   & 2  & $6$            & 3 \\
+12 & $[2,1,-1,-1,-1,1]$   & 3 & $(7,0,0,0,0)$   & 7  & $576$          & 3 \\
+13 & $[2,1,-1,-1,1,1]$    & 3 & $(7,0,0,0,0)$   & 7  & $576$          & 3 \\
+14 & $[2,1,-1,1,1,-1]$    & 3 & $(7,0,0,0,0)$   & 7  & $5\,184$       & 4 \\
+15 & $[2,1,1,1,-1,-1]$    & 3 & $(1,0,22,0,0)$  & 23 & $262\,144$     & 2 \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen exacto de los quince certificados de \path{certs_SC_15} ($52$ desigualdades en total). El m\'aximo umbral m\'inimo es $B_{\min} = 16$, alcanzado exactamente en el certificado~\#8.}
+\end{center}
+
+De la Tabla~1 se desprenden dos hechos estructurales que van m\'as all\'a del enunciado original con piso $25$:
+\begin{enumerate}
+  \item \textbf{Fortalecimiento universal al umbral $B = 16$ (Motor~1):} en los quince certificados se cumple $\mathrm{prodC} \le 16^{\mathrm{tot\_e}}$. En particular, en el certificado~\#8 se tiene la igualdad exacta $\mathrm{prodC} = 2^6 \cdot 4^2 \cdot 4^2 \cdot 4^3 = 2^{20} = 16^5 = 1\,048\,576$, mientras que en los otros catorce certificados basta incluso $B \le 5$. Como $16 < 25$, el Teorema~\#1270 queda reforzado a todo umbral $B \ge 16$ (Motor~4), dejando un margen holgado respecto al piso natural $25 = 5^2$ de Nivel~3 ($25^5 = 9\,765\,625 > 9{,}3 \cdot 16^5$).
+  \item \textbf{Optimalidad exacta y testigo de frontera en $B = 15$ (Motor~2):} el umbral $B = 16$ no puede rebajarse a $15$. En efecto, para el octavo certificado \path{certSC8} ($[2,-1,-1,-1,-1,-1]$), cuyas cuatro desigualdades son
+  \[
+    P_1 Q_1 < 2 W, \qquad F^4 < 4 G W, \qquad G^4 < 4 F P_1^2 W^2, \qquad W^4 < 4 F G^2 Q_1^2,
+  \]
+  el testigo entero $(F, P_1, G, Q_1, W) = (15, 15, 113, 15, 113)$ tiene todas sus componentes $\ge 15$ y satisface estrictamente las cuatro desigualdades:
+  \begin{align*}
+    15 \cdot 15 &= 225 < 226 = 2 \cdot 113, \\
+    15^4 &= 50\,625 < 51\,076 = 4 \cdot 113 \cdot 113, \\
+    113^4 &= 163\,047\,361 < 172\,381\,500 = 4 \cdot 15 \cdot 15^2 \cdot 113^2, \\
+    113^4 &= 163\,047\,361 < 172\,381\,500 = 4 \cdot 15 \cdot 113^2 \cdot 15^2.
+  \end{align*}
+  Esto demuestra constructivamente que la cota $B = 16$ es exacta hasta la unidad.
+\end{enumerate}
+
+Finalmente, el Motor~3 certifica sin axiomas el inventario completo de la familia simplemente central en $c = 1$: al sumar los $15$ nuevos cierres (sin solapamiento) a los $34$ cierres previos se alcanzan $34 + 15 = 49$ configuraciones cerradas de $64$ ($76{,}6\,\%$), quedando exactamente $64 - 49 = 15$ configuraciones abiertas.
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+La certificaci\'on formal se dividi\'o en dos m\'odulos autocontenidos compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}): \path{Teorema1270Cierres15SC.lean} (extracto puro del Teorema~\#1270) y \path{Teorema1270Cierres15SCVerificado.lean} (Motores~1--4 y \path{teorema_maestro_1270}). Ambos compilaron con \path{EXIT_CODE = 0}, cero errores, cero \path{sorry}, cero \path{sorryAx} y sin \path{native_decide}. La Tabla~2 resume las declaraciones verificadas y sus axiomas exactos reportados por \path{#print axioms}.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{p{5.2cm} p{5.3cm} p{3.5cm}}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico} & \textbf{Axiomas} \\
+\hline
+\path{cierres_15_simplemente_central_c1} & Teorema~\#1270: $15$ cierres SC en $c = 1$ para $F, P_1, G, Q_1, W \ge 25$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor_1_fortalecimiento_umbral_16} & Motor~1: fortalecimiento de los $15$ certificados al umbral \'optimo $B = 16$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor_2_optimalidad_exacta_umbral_15} & Motor~2: testigo $(15, 15, 113, 15, 113)$ satisfaciendo \path{certSC8} en $B = 15$. & \path{propext}, \path{Quot.sound} \\
+\path{motor_3_inventario_y_balance_sc_c1} & Motor~3: $15$ certificados, $52$ t\'erminos, $r_5 = 0$, balance $34 + 15 = 49$ y $64 - 49 = 15$. & $0$ axiomas \\
+\path{motor_4_monotonia_todo_umbral_ge_16} & Motor~4: monoton\'ia para todo umbral uniforme $B \ge 16$ (incluyendo $B = 25$). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{teorema_maestro_1270} & Ensamblaje maestro del Teorema~\#1270 y los cuatro motores estructurales. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia entre declaraciones Lean~4.36.0 + Mathlib, contenido matem\'atico y axiomas reportados por \path{#print axioms} (\path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}).}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999}
+A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019}
+J.~Cain, \emph{Magic squares of squares}, manuscrito de investigaci\'on, 2019.
+\bibitem{RomeYamagishi2023}
+N.~Rome y S.~Yamagishi, \emph{On the magic square of squares}, preimpreso arXiv:2309.02657, 2023.
+\bibitem{AuelSinger2024}
+A.~Auel y J.~Singer, \emph{Magic squares of squares and rational points on surfaces}, preimpreso, 2024.
+\bibitem{Fuente890}
+Proyecto MILO, \path{FORMAL_N3/CotaCuarticaC1_CierreTotalDC_46Cierres_8_90.lean} (L417--L738, L808--L824) y \path{HALLAZGOS/2026-12-03_seccion_8_90_cota_cuartica_c1_cierre_total_dc_46_cierres.md}, 2026.
+\bibitem{DemoCompleta1270}
+G.~A.~Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema~\#1270 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_1270.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}

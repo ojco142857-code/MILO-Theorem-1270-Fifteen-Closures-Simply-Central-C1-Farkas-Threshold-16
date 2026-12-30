@@ -1,0 +1,38 @@
+VERIFICACION FORMAL EN LEAN 4.36.0 + MATHLIB — TEOREMA #1270 DE MILO
+=====================================================================
+
+Identificador del Índice Maestro : Teorema #1270
+Declaración Lean 4               : CuadradosMagicos3x3.Nivel3.Seccion8_90.cierres_15_simplemente_central_c1
+Sección MILO                     : Sección 8.90
+Fuente original                  : FORMAL_N3/CotaCuarticaC1_CierreTotalDC_46Cierres_8_90.lean (L417-L738, L808-L824)
+Carpeta del paquete              : 151_Teorema_1270_Cierres_15_SC_C1
+Toolchain                        : leanprover/lean4:v4.36.0
+Modo de compilación              : Serie estricto (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+RESULTADO DE COMPILACIÓN (verificacion_lean_registro.txt):
+- Teorema1270Cierres15SC.lean           : EXIT_CODE_1 = 0
+- Teorema1270Cierres15SCVerificado.lean : EXIT_CODE_2 = 0
+- sorry / admit                         : 0
+- sorryAx                               : 0
+- native_decide                         : 0 (no utilizado)
+
+AXIOMAS (#print axioms):
+1. CuadradosMagicos3x3.Nivel3.Seccion8_90.cierres_15_simplemente_central_c1
+   -> [propext, Classical.choice, Quot.sound]
+2. CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.motor_1_fortalecimiento_umbral_16
+   -> [propext, Classical.choice, Quot.sound]
+3. CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.motor_2_optimalidad_exacta_umbral_15
+   -> [propext, Quot.sound]
+4. CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.motor_3_inventario_y_balance_sc_c1
+   -> 0 axiomas (does not depend on any axioms)
+5. CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.motor_4_monotonia_todo_umbral_ge_16
+   -> [propext, Classical.choice, Quot.sound]
+6. CuadradosMagicos3x3.Nivel3.Seccion8_90.Verificado1270.teorema_maestro_1270
+   -> [propext, Classical.choice, Quot.sound]
+
+VERIFICACIÓN INDEPENDIENTE EN SYMPY:
+- 15/15 certificados de certs_SC_15 verificados en aritmética exacta (52 desigualdades).
+- Umbral entero óptimo global: B = 16 (certificado #8: tot_e = 5, prodC = 2^20 = 16^5 = 1048576).
+- Testigo de frontera en B = 15: (F, P1, G, Q1, W) = (15, 15, 113, 15, 113) satisface las 4 desigualdades de certSC8.
+- Balance simplemente central en c = 1: 34 + 15 = 49 cerradas, 64 - 49 = 15 abiertas.
+- Estado: SYMPY_ALL_OK.
